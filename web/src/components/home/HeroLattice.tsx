@@ -45,7 +45,7 @@ export function HeroLattice() {
   return (
     <div aria-hidden className="hero-lattice pointer-events-none absolute inset-0 -z-10">
       {step < STEPS.length && (
-        <HoloMosaic key={step} color="#08090b" metalColor="#d9dbe6" tileSize={1.9} gap={0.07} roundness={0.08} bevel={0.5} rotation={33} intensity={1.15} saturation={0.75} glitter={0.6} grain={0.04} speed={0.35} mouseRadius={0.3} dpr={STEPS[step]} intro={false} />
+        <HoloMosaic key={step} color="#08090b" metalColor="#d9dbe6" spectrum="brand" tileSize={1.9} gap={0.07} roundness={0.08} bevel={0.5} rotation={33} intensity={1.15} saturation={0.75} glitter={0.6} grain={0.04} speed={0.35} mouseRadius={0.3} dpr={STEPS[step]} intro={false} />
       )}
     </div>
   );

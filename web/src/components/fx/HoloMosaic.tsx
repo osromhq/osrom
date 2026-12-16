@@ -1,4 +1,5 @@
-/* HoloMosaic from React Bits (https://reactbits.dev), (c) 2026 David Haz, MIT + Commons Clause. Used as part of this website. */
+/* HoloMosaic from React Bits (https://reactbits.dev), (c) 2026 David Haz, MIT + Commons Clause. Used as part of this website.
+   Changed here: the 'brand' spectrum, which repaints the reflections in the OSROM logo's colours. */
 /* eslint-disable react-hooks/refs -- upstream component, kept as published */
 'use client';
 
@@ -10,7 +11,7 @@ const TILE_PX = 52;
 const EYE = 1.15;
 const INTRO_SECONDS = 2.4;
 const WAVE_SECONDS = 4;
-export type HoloMosaicSpectrum = 'full' | 'warm' | 'cool' | 'pearl';
+export type HoloMosaicSpectrum = 'full' | 'warm' | 'cool' | 'pearl' | 'brand';
 
 export type HoloMosaicFilter = 'none' | 'ascii' | 'dither';
 
@@ -66,7 +67,8 @@ const SPECTRUMS: Record<HoloMosaicSpectrum, [number, number, number]> = {
   full: [400, 700, 0],
   warm: [565, 700, 0],
   cool: [405, 565, 0],
-  pearl: [420, 690, 0.55]
+  pearl: [420, 690, 0.55],
+  brand: [400, 700, -1]
 };
 
 const VERTEX = `#version 300 es
@@ -149,6 +151,21 @@ vec3 spectral(float w) {
   vec3 x2 = vec3(0.11748627, 0.86755042, 0.66077860);
   vec3 y2 = vec3(0.84897130, 0.88445281, 0.73949448);
   return bump3y(c1 * (x - x1), y1) + bump3y(c2 * (x - x2), y2);
+}
+
+// Cyan, blue, violet, pink: the hue picks the place on the logo's gradient, the brightness stays.
+vec3 brand(vec3 c, vec2 s) {
+  float lum = dot(c, vec3(0.3, 0.59, 0.11));
+  float chroma = max(max(c.r, c.g), c.b) - min(min(c.r, c.g), c.b);
+  float hue = atan(1.732 * (c.g - c.b), 2.0 * c.r - c.g - c.b + 1e-5);
+  float k = 4.0 * clamp(0.46 + 0.44 * cos(hue + 0.35) + 0.13 * sin(s.x * 8.0 - s.y * 6.0), 0.0, 1.0);
+  vec3 p = mix(vec3(0.439, 0.769, 0.886), vec3(0.384, 0.541, 0.941), clamp(k, 0.0, 1.0));
+  p = mix(p, vec3(0.478, 0.306, 0.973), clamp(k - 1.0, 0.0, 1.0));
+  p = mix(p, vec3(0.690, 0.376, 0.988), clamp(k - 2.0, 0.0, 1.0));
+  p = mix(p, vec3(0.980, 0.588, 0.933), clamp(k - 3.0, 0.0, 1.0));
+  p *= min(2.1, lum * 0.98 / dot(p, vec3(0.3, 0.59, 0.11)));
+  p += max(0.0, max(max(p.r, p.g), p.b) - 1.0) * 0.35;
+  return mix(lum * vec3(0.97, 0.95, 1.12), p, min(1.0, chroma / 0.15));
 }
 
 vec3 band(float lam) {
@@ -242,7 +259,7 @@ vec4 shade(vec2 frag, float solid) {
   sh *= presence * (0.62 + 0.38 * inner) / 3.0;
   float lum = dot(sh, vec3(0.2126, 0.7152, 0.0722));
   sh = mix(vec3(lum), sh, uSaturation);
-  sh = mix(sh, vec3(lum * 1.15 + 0.08 * presence), uSpectrum.z * 0.6);
+  sh = mix(sh, vec3(lum * 1.15 + 0.08 * presence), max(uSpectrum.z, 0.0) * 0.6);
 
   vec3 H = normalize(L + V);
   float ndh = max(dot(N, H), 0.0);
@@ -288,6 +305,7 @@ vec4 shade(vec2 frag, float solid) {
     col += sh * (1.65 * uIntensity);
     col += mix(sparkColor, vec3(1.0), 0.45) * spark * 2.4;
     col = col * (1.0 + col / 5.0) / (1.0 + col * 0.55);
+    if (uSpectrum.z < 0.0) col = brand(col, s);
     col += grainNoise * uGrain * 0.24;
   }
   col = clamp(col, 0.0, 1.0);
