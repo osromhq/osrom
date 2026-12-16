@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/Logo";
-import { SITE_ROUTES, STATUS_LABEL, X_URL } from "@/lib/site";
+import { REPO_URL, SITE_ROUTES, STATUS_LABEL, X_URL } from "@/lib/site";
+import { GitHubIcon } from "@/components/brand/GitHubIcon";
 import { XIcon } from "@/components/brand/XIcon";
 
 export function SiteHeader() {
@@ -70,8 +71,8 @@ export function SiteHeader() {
           <Link href="/" className="pointer-events-auto" aria-label="OSROM home">
             <Wordmark />
           </Link>
-          <nav aria-label="Primary" className="pointer-events-auto flex items-center gap-1 text-[0.8125rem] tracking-[0.14em] text-silver">
-            <Link href="/research" className="px-2 py-2 hover:text-white">
+          <nav aria-label="Primary" className="pointer-events-auto flex items-center text-[0.8125rem] sm:gap-1 tracking-[0.14em] text-silver">
+            <Link href="/research" className="px-1 py-2 hover:text-white sm:px-2">
               Research
             </Link>
             <a
@@ -79,18 +80,27 @@ export function SiteHeader() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="OSROM on X (@osromhq)"
-              className="px-2.5 py-2 text-steel transition-colors hover:text-white"
+              className="px-1.5 py-2 text-steel transition-colors hover:text-white sm:px-2.5"
             >
               <XIcon size={15} />
             </a>
-            <span aria-hidden className="text-steel">/</span>
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="OSROM source code on GitHub"
+              className="px-1.5 py-2 text-steel transition-colors hover:text-white sm:px-2.5"
+            >
+              <GitHubIcon size={16} />
+            </a>
+            <span aria-hidden className="hidden text-steel sm:inline">/</span>
             <button
               ref={buttonRef}
               type="button"
               aria-expanded={open}
               aria-controls="site-menu"
               onClick={() => setOpen((o) => !o)}
-              className="px-2 py-2 tracking-[0.14em] hover:text-white"
+              className="-mr-1 px-1 py-2 tracking-[0.14em] hover:text-white sm:mr-0 sm:px-2"
             >
               {open ? "Close" : "Menu"}
             </button>
