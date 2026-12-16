@@ -1,0 +1,22 @@
+# Internal: server details, old UI copies, unpublished drafts
+/deploy/
+/backup-ui-*/
+/docs/x-content-plan.md
+/brand/x/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/
+
+# Build output
+node_modules/
+.next/
+*.tgz
+*.tsbuildinfo
+
+# OpenZeppelin's own test dependencies, not needed to build
+/contracts/lib/openzeppelin-contracts/lib/

@@ -1,0 +1,387 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   OSROM design tokens
+   Monochrome first. Violet is reserved for the one thing that is
+   "post-quantum" in any view: a verified result, an active key, the
+   lattice itself. Never for decoration.
+------------------------------------------------------------------- */
+@theme {
+  --color-obsidian: #08090b;
+  --color-carbon: #111318;
+  --color-graphite: #1a1d24;
+  --color-rule: #262a33;
+  --color-steel: #a0a6b0; /* secondary text: 7:1 on obsidian */
+  --color-silver: #c8cbd2;
+  --color-white: #f4f4f5;
+  --color-violet: #9286ff;
+  --color-violet-dim: #4b4590;
+  --color-cyan: #5ee6e0;
+  --color-magenta: #ff6bd0;
+  --color-ember: #ff9a5c;
+  --color-mint: #7cffc4;
+  --color-warn: #e0b25a;
+  --color-fail: #ef6f6c;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Modular scale, ratio 1.333 (perfect fourth), fluid at the top end */
+  --text-label: 0.8125rem;
+  --text-body: 1rem;
+  --text-lede: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
+  --text-h3: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem);
+  --text-h2: clamp(2rem, 1.4rem + 2.2vw, 3.75rem);
+  --text-h1: clamp(2.6rem, min(1.2rem + 5vw, 13svh), 7rem);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3.5rem);
+}
+
+html {
+  /* Anchor targets stop below the fixed header. */
+  scroll-padding-top: 6.5rem;
+  /* Thin dark scrollbars everywhere (Firefox); WebKit below. */
+  scrollbar-color: #3a3f4b transparent;
+  background: var(--color-obsidian);
+  color: var(--color-silver);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+::selection {
+  background: var(--color-violet);
+  color: var(--color-obsidian);
+}
+
+/* Visible keyboard focus everywhere, never on mouse click */
+:focus-visible {
+  outline: 1.5px solid var(--color-violet);
+  outline-offset: 3px;
+}
+
+/* Scrollbars inside the page: thin and dark, never the browser's light default. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3f4b transparent;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #3a3f4b;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #555b68;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+@layer components {
+  .wrap {
+    padding-inline: var(--gutter);
+    margin-inline: auto;
+    max-width: 1680px;
+  }
+
+  .display {
+    font-weight: 600;
+    font-stretch: 112%;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    text-wrap: balance;
+    color: var(--color-white);
+  }
+
+  .heading {
+    font-weight: 550;
+    font-stretch: 108%;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    color: var(--color-white);
+  }
+
+  .prose-osrom {
+    max-width: none;
+  }
+  /* Running text keeps a readable measure; tables and code may use the full column. */
+  .prose-osrom :where(p, h2, h3),
+  .prose-osrom > li,
+  .prose-osrom :where(ul) > li {
+    max-width: 72ch;
+  }
+  .prose-osrom p + p {
+    margin-top: 1em;
+  }
+  .prose-osrom a {
+    color: var(--color-white);
+    text-decoration: underline;
+    text-decoration-color: var(--color-steel);
+    text-underline-offset: 0.2em;
+  }
+  .prose-osrom a:hover {
+    text-decoration-color: var(--color-violet);
+  }
+  .prose-osrom h2 {
+    font-size: var(--text-h3);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    color: var(--color-white);
+    margin-top: 2.5em;
+    margin-bottom: 0.6em;
+    line-height: 1.15;
+  }
+  .prose-osrom h3 {
+    font-size: 1.15rem;
+    font-weight: 450;
+    color: var(--color-white);
+    margin-top: 1.8em;
+    margin-bottom: 0.4em;
+  }
+  .prose-osrom ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 0.8em;
+  }
+  .prose-osrom ul > li {
+    position: relative;
+    padding-left: 1.4em;
+    margin-top: 0.45em;
+  }
+  .prose-osrom ul > li::before {
+    content: "";
+    position: absolute;
+    left: 0.1em;
+    top: 0.72em;
+    width: 0.45em;
+    height: 1px;
+    background: var(--color-steel);
+  }
+  .prose-osrom code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    color: var(--color-white);
+    background: var(--color-graphite);
+    padding: 0.08em 0.35em;
+    border-radius: 2px;
+  }
+  .prose-osrom pre {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    background: var(--color-carbon);
+    border-left: 1px solid var(--color-rule);
+    padding: 1rem 1.5rem 1rem 1.25rem;
+    overflow-x: auto;
+    margin-top: 1em;
+    color: var(--color-silver);
+    /* Long CLI lines wrap instead of hiding behind a scrollbar. */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .prose-osrom pre code {
+    background: none;
+    padding: 0;
+  }
+  .prose-osrom table {
+    width: 100%;
+    margin-top: 1.2em;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  .prose-osrom th {
+    text-align: left;
+    font-weight: 450;
+    color: var(--color-white);
+    border-bottom: 1px solid var(--color-rule);
+    padding: 0.5em 1em 0.5em 0;
+  }
+  .prose-osrom td {
+    border-bottom: 1px solid var(--color-rule);
+    padding: 0.55em 1em 0.55em 0;
+    vertical-align: top;
+  }
+
+  /* Technical data: the only place monospace appears */
+  .data {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0;
+    font-feature-settings: "zero" 1;
+  }
+
+  .hexbox {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.55;
+    word-break: break-all;
+    color: var(--color-silver);
+    background: var(--color-carbon);
+    border-left: 1px solid var(--color-rule);
+    padding: 0.75rem 0.9rem;
+    max-height: 9.5rem;
+    overflow: auto;
+  }
+
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-rule);
+    color: var(--color-white);
+    padding: 0.6rem 0;
+    font: inherit;
+    transition: border-color 0.2s;
+  }
+  .field:focus {
+    outline: none;
+    border-bottom-color: var(--color-violet);
+  }
+  .field::placeholder {
+    color: var(--color-steel);
+  }
+  textarea.field {
+    resize: vertical;
+    min-height: 5.5rem;
+    border: 1px solid var(--color-rule);
+    padding: 0.7rem 0.8rem;
+  }
+  textarea.field:focus {
+    border-color: var(--color-violet);
+  }
+  select.field {
+    appearance: none;
+    cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--color-steel) 50%),
+      linear-gradient(135deg, var(--color-steel) 50%, transparent 50%);
+    background-position: calc(100% - 10px) 55%, calc(100% - 5px) 55%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 1.5rem;
+  }
+  select.field option {
+    background: var(--color-carbon);
+  }
+}
+
+/* ---------- Surfaces and actions ---------- */
+
+/* Solid surface with the same small corner as the hero tiles. */
+.panel {
+  background: var(--color-carbon);
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+}
+
+/* The lattice fades out where the headline and the next chapter sit. */
+.hero-lattice {
+  /* First frame as a still, visible until the live canvas has drawn over it. */
+  background: url("/hero-lattice-wide.webp") center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent 28%, rgb(0 0 0 / 0.25) 42%, #000 70%), linear-gradient(to bottom, rgb(0 0 0 / 0.14) 4.5rem, #000 11rem, #000 60%, rgb(0 0 0 / 0.2) 80%, transparent 96%);
+  mask-image: linear-gradient(to right, transparent 28%, rgb(0 0 0 / 0.25) 42%, #000 70%), linear-gradient(to bottom, rgb(0 0 0 / 0.14) 4.5rem, #000 11rem, #000 60%, rgb(0 0 0 / 0.2) 80%, transparent 96%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+@media (max-width: 767px) {
+  .hero-lattice {
+    background-image: url("/hero-lattice-narrow.webp");
+    bottom: 48%;
+    -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.14) 4rem, #000 8rem, rgb(0 0 0 / 0.3) 60%, transparent 92%);
+    mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.14) 4rem, #000 8rem, rgb(0 0 0 / 0.3) 60%, transparent 92%);
+  }
+}
+
+.btn-spectrum,
+.btn-ghost-spectrum {
+  border-radius: 6px;
+  font-weight: 550;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.16s var(--ease-out-expo);
+}
+.btn-spectrum:active:not(:disabled),
+.btn-ghost-spectrum:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn-spectrum:not(:disabled) {
+  background-color: var(--color-white);
+}
+.btn-ghost-spectrum {
+  border: 1px solid #4a505d;
+  background-color: var(--color-obsidian);
+}
+@media (hover: hover) {
+  .btn-spectrum:hover:not(:disabled) {
+    background-color: #cfcaff;
+  }
+  .btn-ghost-spectrum:hover:not(:disabled) {
+    border-color: var(--color-white);
+    background-color: var(--color-graphite);
+  }
+}
+
+/* Page progress along the narrative */
+.progress-spectrum {
+  background: var(--color-violet);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Short laptop screens: keep the whole hero, stats included, above the fold and clear of the sound button. */
+@media (min-width: 768px) and (max-height: 820px) {
+  .hero-wrap { padding-top: 5.5rem; padding-bottom: 5.25rem; }
+  .hero-wrap .hero-gap { margin-top: 1.5rem; }
+}
+@media (min-width: 768px) and (max-height: 620px) {
+  .hero-wrap { padding-top: 5rem; padding-bottom: 6.5rem; }
+}
+
+@keyframes scrollcue {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(200%); }
+}
+
+@keyframes route-in {
+  from { opacity: 0; clip-path: inset(0 0 6% 0); transform: translateY(10px); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); transform: none; }
+}
+/* Fill backwards only: a transform that persists after the animation would turn this wrapper
+   into the containing block for position:fixed descendants (the WebGL layer, the menu). */
+.route-in {
+  animation: route-in 0.7s var(--ease-out-expo) backwards;
+}
